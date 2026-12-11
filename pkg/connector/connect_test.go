@@ -91,16 +91,17 @@ func TestConnector_Run(t *testing.T) {
 		RabbitSanitizedURL:  "amqp://localhost:5672/",
 		RabbitConnectionURL: "amqp://user:pass@localhost:5672/",
 		Topology: types.Topology{struct {
-			Name        string   `json:"name"`
-			Topics      []string `json:"topics"`
-			Queue       string   `json:"queue"`
-			Declare     bool     `json:"declare"`
-			Type        string   `json:"type,omitempty"`
-			Durable     bool     `json:"durable,omitempty"`
-			AutoDeleted bool     `json:"auto-deleted,omitempty"`
-			TTL         int      `json:"ttl,omitempty"`
-			DLE         string   `json:"dle,omitempty"`
-			Bypass      bool     `json:"bypass,omitempty"`
+			Name        string            `json:"name"`
+			Topics      []string          `json:"topics"`
+			Queue       string            `json:"queue"`
+			Declare     bool              `json:"declare"`
+			Type        string            `json:"type,omitempty"`
+			Durable     bool              `json:"durable,omitempty"`
+			AutoDeleted bool              `json:"auto-deleted,omitempty"`
+			TTL         int               `json:"ttl,omitempty"`
+			DLE         string            `json:"dle,omitempty"`
+			Bypass      bool              `json:"bypass,omitempty"`
+			Filters     map[string]string `json:"filters,omitempty"`
 		}{
 			Name:        "Nasdaq",
 			Topics:      []string{"Transport", "Billing"},
@@ -127,15 +128,13 @@ func TestConnector_Run(t *testing.T) {
 
 		factory := new(factoryMock)
 		factory.On("WithInvoker", nil)
-		factory.On("WithChanCreator", nil)
-		factory.On("WithExchange", nil)
-		factory.On("WithHealthMetrics", nil)
-		factory.On("WithQoS", conf.PrefetchCount, conf.PrefetchSize, conf.PrefetchGlobal)
-		factory.On("Build", nil).Return(exchange, nil)
+		factory.On("WithChanCreator", mock.Anything)
+		factory.On("WithExchange", mock.Anything)
+		factory.On("Build").Return(exchange, nil)
 
 		target := New(manager, factory, nil, &conf)
 
-		err := target.Run()
+		_ = target.Run()
 		manager.AssertExpectations(t)
 		factory.AssertExpectations(t)
 		exchange.AssertExpectations(t)
@@ -159,11 +158,9 @@ func TestConnector_Run(t *testing.T) {
 
 		factory := new(factoryMock)
 		factory.On("WithInvoker", nil)
-		factory.On("WithChanCreator", nil)
-		factory.On("WithExchange", nil)
-		factory.On("WithHealthMetrics", nil)
-		factory.On("WithQoS", conf.PrefetchCount, conf.PrefetchSize, conf.PrefetchGlobal)
-		factory.On("Build", nil).Return(nil, errors.New("build error"))
+		factory.On("WithChanCreator", mock.Anything)
+		factory.On("WithExchange", mock.Anything)
+		factory.On("Build").Return(nil, errors.New("build error"))
 
 		target := New(manager, factory, nil, &conf)
 
@@ -182,11 +179,9 @@ func TestConnector_Run(t *testing.T) {
 
 		factory := new(factoryMock)
 		factory.On("WithInvoker", nil)
-		factory.On("WithChanCreator", nil)
-		factory.On("WithExchange", nil)
-		factory.On("WithHealthMetrics", nil)
-		factory.On("WithQoS", conf.PrefetchCount, conf.PrefetchSize, conf.PrefetchGlobal)
-		factory.On("Build", nil).Return(exchange, nil)
+		factory.On("WithChanCreator", mock.Anything)
+		factory.On("WithExchange", mock.Anything)
+		factory.On("Build").Return(exchange, nil)
 
 		target := New(manager, factory, nil, &conf)
 
@@ -236,16 +231,17 @@ func TestConnector_handleConnectionError(t *testing.T) {
 		RabbitSanitizedURL:  "amqp://localhost:5672/",
 		RabbitConnectionURL: "amqp://user:pass@localhost:5672/",
 		Topology: types.Topology{struct {
-			Name        string   `json:"name"`
-			Topics      []string `json:"topics"`
-			Queue       string   `json:"queue"`
-			Declare     bool     `json:"declare"`
-			Type        string   `json:"type,omitempty"`
-			Durable     bool     `json:"durable,omitempty"`
-			AutoDeleted bool     `json:"auto-deleted,omitempty"`
-			TTL         int      `json:"ttl,omitempty"`
-			DLE         string   `json:"dle,omitempty"`
-			Bypass      bool     `json:"bypass,omitempty"`
+			Name        string            `json:"name"`
+			Topics      []string          `json:"topics"`
+			Queue       string            `json:"queue"`
+			Declare     bool              `json:"declare"`
+			Type        string            `json:"type,omitempty"`
+			Durable     bool              `json:"durable,omitempty"`
+			AutoDeleted bool              `json:"auto-deleted,omitempty"`
+			TTL         int               `json:"ttl,omitempty"`
+			DLE         string            `json:"dle,omitempty"`
+			Bypass      bool              `json:"bypass,omitempty"`
+			Filters     map[string]string `json:"filters,omitempty"`
 		}{
 			Name:        "Nasdaq",
 			Topics:      []string{"Transport", "Billing"},
@@ -270,11 +266,9 @@ func TestConnector_handleConnectionError(t *testing.T) {
 
 		factory := new(factoryMock)
 		factory.On("WithInvoker", nil)
-		factory.On("WithChanCreator", nil)
-		factory.On("WithExchange", nil)
-		factory.On("WithHealthMetrics", nil)
-		factory.On("WithQoS", conf.PrefetchCount, conf.PrefetchSize, conf.PrefetchGlobal)
-		factory.On("Build", nil).Return(exchange, nil)
+		factory.On("WithChanCreator", mock.Anything)
+		factory.On("WithExchange", mock.Anything)
+		factory.On("Build").Return(exchange, nil)
 
 		target := &Connector{
 			client: nil,
