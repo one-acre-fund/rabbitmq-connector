@@ -41,10 +41,18 @@ stages:
     - script: echo $(VERSION_TAG)
       displayName: Echo Version Tag
 
+    - script: docker run --rm --entrypoint /bin/sh oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG) -c 'test -x /home/app/rmq-connector'
+      displayName: Check the image holds the connector binary
+
     - script: |
         docker images
         docker push oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG)
       displayName: manual push image to registry
+
+    - script: |
+        docker tag oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG) oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(Build.SourceVersion)
+        docker push oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(Build.SourceVersion)
+      displayName: Push the commit tag
 
     - task: PublishBuildArtifacts@1
       displayName: Publish configuration package
