@@ -31,12 +31,8 @@ stages:
         containerRegistry: 'azurecr-oaf'
         command: 'login'
 
-    - task: Docker@2
+    - script: docker build -t oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG) -f '$(Build.SourcesDirectory)/Dockerfile' '$(Build.SourcesDirectory)'
       displayName: Build an image
-      inputs:
-        command: build
-        dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-        tags: oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG)
 
 
     - script: docker images
@@ -45,12 +41,6 @@ stages:
     - script: echo $(VERSION_TAG)
       displayName: Echo Version Tag
 
-    - script: |
-        IMAGE_ID=$(docker images -q | head -n 1)
-        docker tag $IMAGE_ID oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG)
-      displayName: Tag latest image
-
-      
     - script: |
         docker images
         docker push oaftech.azurecr.io/oneacrefund/rabbitmq-connector:$(VERSION_TAG)
