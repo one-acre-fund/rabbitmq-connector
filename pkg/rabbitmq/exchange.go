@@ -128,6 +128,7 @@ func (e *Exchange) handleChanFailure(ch <-chan *amqp.Error) {
 // StartConsuming will consume deliveries from the provided channel and if the received delivery's routing key
 // matches a topic we're interested in, it will invoke the respective function. If it doesn't match, it will reject the message.
 func (e *Exchange) StartConsuming(deliveries <-chan amqp.Delivery) {
+consume:
 	for delivery := range deliveries {
 		e.healthMetrics.Lock()
 		e.healthMetrics.TotalMessages++
@@ -146,12 +147,12 @@ func (e *Exchange) StartConsuming(deliveries <-chan amqp.Delivery) {
 			})
 
 			for retry := 0; retry < MaxAttempts; retry++ {
-				err := delivery.Reject(true)
+				err := delivery.Reject(false)
 				if err == nil {
 					logJSON("info", "Successfully rejected delivery", map[string]interface{}{
 						"deliveryTag": delivery.DeliveryTag,
 					})
-					return
+					continue consume
 				}
 				logJSON("error", "Failed to reject delivery", map[string]interface{}{
 					"deliveryTag": delivery.DeliveryTag,
