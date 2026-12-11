@@ -147,7 +147,7 @@ consume:
 			})
 
 			for retry := 0; retry < MaxAttempts; retry++ {
-				err := delivery.Reject(true)
+				err := delivery.Reject(false)
 				if err == nil {
 					logJSON("info", "Successfully rejected delivery", map[string]interface{}{
 						"deliveryTag": delivery.DeliveryTag,
